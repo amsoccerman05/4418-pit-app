@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { DirectorySummary } from "./directory";
 import type { Observation, Pick } from "./model";
 import { strategyStations, type BriefMatch } from "./scout-lead";
@@ -46,6 +46,7 @@ export function ScoutLead({
   });
   const [copyNotice, setCopyNotice] = useState("");
   const [showBrief, setShowBrief] = useState(false);
+  const briefId = useId();
   const selectedMatch = matches.find((m) => m.key === matchKey);
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -139,10 +140,10 @@ export function ScoutLead({
                 setCopyNotice("Clipboard unavailable. Select and copy the brief below.");
               }
             }}>Copy match brief</button>
-            <button onClick={() => setShowBrief(!showBrief)}>{showBrief ? "Hide brief" : "Preview brief"}</button>
+            <button aria-expanded={showBrief} onClick={() => setShowBrief(v => !v)}>{showBrief ? "Hide brief" : "Preview brief"}</button>
           </div>
           {copyNotice && <p role="status">{copyNotice}</p>}
-          {showBrief && <label>Match brief<textarea readOnly rows={10} value={buildBrief()} /></label>}
+          {showBrief && <div><label htmlFor={briefId}>Match brief</label><textarea id={briefId} readOnly rows={10} value={buildBrief()} /></div>}
         </>}
       </section>
       <section className="card">

@@ -1357,7 +1357,7 @@ test("scouting account switch hides drafts and sign-out retains them for origina
     .fill("Scout A unfinished draft.");
   const storedBefore = await page.evaluate(() => ({ ...localStorage }));
   await emitScoutingAuth(page, otherActorId);
-  await expect(page.locator(".scout-sync")).toContainText("0 awaiting sync");
+  await expect(page.locator(".scout-sync")).toContainText("0 saved on device");
   await expect(
     page.getByRole("button", { name: "Resume", exact: true }),
   ).toHaveCount(0);
@@ -1424,7 +1424,7 @@ test("scouting account switch during cloud submission never sends another actorâ
   const original = fixture.submissions()[0].body.p;
   await emitScoutingAuth(page, otherActorId);
   await expect(page.locator(".suite-name")).toHaveText("Fixture Scout B");
-  await expect(page.locator(".scout-sync")).toContainText("0 awaiting sync");
+  await expect(page.locator(".scout-sync")).toContainText("0 saved on device");
   await scoutTab(page, /^Device/);
   await expect(
     page.getByText("No queued reports on this account and event.", {
