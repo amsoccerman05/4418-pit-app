@@ -25,6 +25,11 @@ const message = (error: unknown) =>
           "Scouting request failed.",
       );
 const activeScout = canWork;
+const readyToUpload = (record: ScoutingOutboxRecord, queuedOnly: boolean) =>
+  record.status === "queued" ||
+  (record.status === "error" &&
+    (!queuedOnly || (record.retryAt !== null && record.retryAt <= Date.now())));
+
 const uuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -109,8 +114,10 @@ export function useScouting(
   const inflight = useRef<ReadRequest | null>(null);
   const lastReadAttempt = useRef<{ view: View; at: number } | null>(null);
   const operation = useRef<Operation | null>(null);
-  const drainRequested = useRef<View | null>(null);
-  const automaticSync = useRef<(() => Promise<void>) | null>(null);
+  const drainRequested = useRef<{ view: View; queuedOnly: boolean } | null>(null);
+  const automaticSync = useRef<((queuedOnly?: boolean) => Promise<void>) | null>(
+    null,
+  );
   const interruptedRetry = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [revision, bump] = useState(0);
   const [clock, setClock] = useState(Date.now());
@@ -248,6 +255,14 @@ export function useScouting(
       if (previous?.view === view && Date.now() - previous.at < 30_000) return;
       void refresh(false);
     };
+    const resumed = () => {
+      setOnline(!offlineNow());
+      refreshIfDue();
+      // Some devices resume without emitting an online event. Recover
+      // reviewed, unsent work, but leave failed reports for a real reconnect
+      // or explicit retry; focus changes should not hammer invalid reports.
+      if (!document.hidden && !offlineNow()) void automaticSync.current?.(true);
+    };
     const tick = setInterval(refreshIfDue, 30_000);
     const onlineChanged = () => {
       setOnline(!offlineNow());
@@ -264,8 +279,8 @@ export function useScouting(
       )
         bump((value) => value + 1);
     };
-    window.addEventListener("focus", refreshIfDue);
-    document.addEventListener("visibilitychange", refreshIfDue);
+    window.addEventListener("focus", resumed);
+    document.addEventListener("visibilitychange", resumed);
     window.addEventListener("online", onlineChanged);
     window.addEventListener("offline", onlineChanged);
     window.addEventListener("storage", changed);
@@ -275,8 +290,8 @@ export function useScouting(
         clearTimeout(interruptedRetry.current);
         interruptedRetry.current = null;
       }
-      window.removeEventListener("focus", refreshIfDue);
-      document.removeEventListener("visibilitychange", refreshIfDue);
+      window.removeEventListener("focus", resumed);
+      document.removeEventListener("visibilitychange", resumed);
       window.removeEventListener("online", onlineChanged);
       window.removeEventListener("offline", onlineChanged);
       window.removeEventListener("storage", changed);
@@ -326,9 +341,13 @@ export function useScouting(
     if (operation.current === job) {
       operation.current = null;
       setWorking(null);
-      if (drainRequested.current === view && live()) {
+      const next = drainRequested.current;
+      if (next?.view === view) {
         drainRequested.current = null;
-        void Promise.resolve().then(() => automaticSync.current?.());
+        if (live())
+          void Promise.resolve().then(() => {
+            if (live()) void automaticSync.current?.(next.queuedOnly);
+          });
       }
     }
     if (live()) bump((value) => value + 1);
@@ -346,12 +365,12 @@ export function useScouting(
       interruptedRetry.current = setTimeout(
         () => {
           interruptedRetry.current = null;
-          void automaticSync.current?.();
+          void automaticSync.current?.(true);
         },
         Math.max(1, Math.min(...times) - Date.now() + 10),
       );
   };
-  const sync = async (automatic = false) => {
+  const sync = async (automatic = false, queuedOnly = false) => {
     if (!store || !mayScout()) return;
     if (!demo && offlineNow()) {
       if (!automatic)
@@ -364,25 +383,25 @@ export function useScouting(
     }
     try {
       const records = store.listOutbox();
-      if (automatic) scheduleInterrupted(records);
-      if (
-        !records.some(
-          (record) => record.status === "queued" || record.status === "error",
-        )
-      )
-        return;
+      scheduleInterrupted(records);
+      if (!records.some((record) => readyToUpload(record, queuedOnly))) return;
     } catch (error) {
       if (live()) setWriteError({ view, message: message(error) });
       return;
     }
     const job = begin();
     if (!job) {
-      drainRequested.current = view;
+      const requested = drainRequested.current;
+      drainRequested.current = {
+        view,
+        queuedOnly:
+          queuedOnly && (requested?.view !== view || requested.queuedOnly),
+      };
       return;
     }
     setWriteError(null);
     try {
-      await store.syncReports(
+      const summary = await store.syncReports(
         async (payload) => {
           if (!mayScout())
             throw new Error("Account changed; report retained on this device.");
@@ -403,13 +422,18 @@ export function useScouting(
           return { id: data, status: "saved" as const };
         },
         {
+          ids: queuedOnly
+            ? store.listOutbox()
+                .filter((record) => readyToUpload(record, true))
+                .map((record) => record.payload.id)
+            : undefined,
           shouldContinue: () => mayScout() && (demo || !offlineNow()),
           onChange: () => {
             if (live()) bump((value) => value + 1);
           },
         },
       );
-      if (live()) await refresh(false, true);
+      if (summary.synced > 0 && live()) await refresh(false, true);
     } catch (error) {
       if (live()) setWriteError({ view, message: message(error) });
     } finally {
@@ -423,7 +447,7 @@ export function useScouting(
       }
     }
   };
-  automaticSync.current = () => sync(true);
+  automaticSync.current = (queuedOnly) => sync(true, queuedOnly);
   const fresh =
     snapshot?.view === view &&
     live() &&
@@ -533,6 +557,13 @@ export function useScouting(
     store: allowedLocal ? store : null,
     drafts: local.drafts,
     outbox: local.outbox,
+    queueStatus: local.outbox.reduce(
+      (counts, record) => {
+        counts[record.status === "error" ? "retry" : record.status]++;
+        return counts;
+      },
+      { queued: 0, syncing: 0, retry: 0, synced: 0 },
+    ),
     context: demo && allowedLocal ? demoContext : context,
     updatedAt: fresh ? snapshot.at : null,
     refreshing: reading?.view === view,

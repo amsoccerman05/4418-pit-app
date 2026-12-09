@@ -262,6 +262,9 @@ function harness() {
     get now() {
       return now;
     },
+    setConnection(value) {
+      online = value;
+    },
     denyStorage() {
       deniedStorage = true;
     },
@@ -321,6 +324,47 @@ test("scouting drafts stay local and reviewed reports upload on reconnect", asyn
     await h.settle();
     assert.equal(h.value.outbox[0].status, "synced");
     assert.equal(h.value.busy, false);
+  } finally {
+    await h.close();
+  }
+});
+
+test("foreground resume recovers unsent reports without an online event or retry storm", async () => {
+  const h = harness();
+  try {
+    await h.ready();
+    h.event("offline");
+    const draft = h.value.saveDraft(report(4));
+    assert.ok(draft);
+    h.value.queue(report(5));
+    await h.settle();
+    assert.deepEqual(h.value.queueStatus, { queued: 1, syncing: 0, retry: 0, synced: 0 });
+    h.setConnection(true);
+    h.event("focus");
+    h.event("visibilitychange");
+    await h.settle();
+    assert.equal(h.value.online, true);
+    assert.equal(h.writes.length, 1);
+    assert.deepEqual(h.value.queueStatus, { queued: 0, syncing: 1, retry: 0, synced: 0 });
+    h.writes[0].reject(new Error("Response was lost"));
+    await h.settle();
+    assert.deepEqual(h.value.queueStatus, { queued: 0, syncing: 0, retry: 1, synced: 0 });
+    assert.equal(h.reads.length, 1, "unconfirmed upload does not force a shared read");
+    h.event("focus");
+    h.event("visibilitychange");
+    await h.settle();
+    assert.equal(h.writes.length, 1, "foreground churn does not retry failed reports");
+    const manual = h.value.sync();
+    await h.settle();
+    assert.equal(h.writes.length, 2);
+    assert.equal(h.writes[1].payload.p.id, h.writes[0].payload.p.id);
+    h.writes[1].resolve({ data: id(5), error: null });
+    await h.settle();
+    h.reads.at(-1).resolve({ data: context(), error: null });
+    await manual;
+    await h.settle();
+    assert.deepEqual(h.value.queueStatus, { queued: 0, syncing: 0, retry: 0, synced: 1 });
+    assert.equal(h.value.drafts[0].id, draft.id, "an unfinished form never uploads");
   } finally {
     await h.close();
   }
