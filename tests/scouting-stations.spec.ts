@@ -219,7 +219,7 @@ test("legacy match and pit assignments remain readable and editable without conv
     "Team 4418 · qm1",
   );
   await expect(page.locator(".scout-record").first()).toContainText(
-    "Earlier match-specific assignment",
+    "Match-specific assignment",
   );
   await page
     .getByRole("button", { name: "Edit assignment", exact: true })
