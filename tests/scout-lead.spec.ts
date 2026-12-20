@@ -36,3 +36,57 @@ test("normal student does not receive scout lead controls", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Scout Lead", exact: true })).toHaveCount(0);
   expect(fixture.mutations()).toHaveLength(0);
 });
+
+test("a scout's offline practice report reaches a second browser exactly once", async ({ browser, context, page }) => {
+  const observations: ReturnType<typeof observation>[] = [];
+  const scout = await setupScouting(page, { role: "student", observations });
+  const coachContext = await browser.newContext();
+  try {
+    const coach = await coachContext.newPage();
+    await setupScouting(coach, { role: "mentor", observations });
+    await scoutTab(coach, "Scout Lead");
+
+    const refreshCoach = async () => {
+      const refresh = coach.getByRole("button", { name: "Refresh scouting data", exact: true });
+      await refresh.click();
+      await expect(refresh).toBeEnabled();
+    };
+    const coachReport = coach.getByRole("row").filter({
+      has: coach.getByRole("rowheader", { name: "3648", exact: true }),
+    });
+
+    await context.setOffline(true);
+    await expect(page.locator(".scout-sync")).toContainText("Offline");
+    await page.getByRole("button", { name: "New match report", exact: true }).click();
+    await page.getByLabel("Choose a loaded match").selectOption("p1");
+    await page.getByLabel("Team number", { exact: true }).fill("3648");
+    await page.getByRole("combobox", { name: "Alliance", exact: true }).selectOption("blue");
+    await page.getByRole("combobox", { name: "Station", exact: true }).selectOption("2");
+    await page.getByLabel("TELEOP fuel", { exact: true }).fill("21");
+    await page.getByRole("button", { name: "Submit report", exact: true }).click();
+    await expect(page.locator(".scouting [role=status]").filter({
+      hasText: "Saved on this device. It will send when you reconnect.",
+    })).toBeVisible();
+    await refreshCoach();
+    await expect(coachReport).toHaveCount(0);
+    expect(scout.submissions()).toHaveLength(0);
+
+    await context.setOffline(false);
+    await expect.poll(() => observations.length).toBe(1);
+    await refreshCoach();
+    await expect(coachReport).toHaveCount(1);
+    await expect(coachReport.getByRole("cell").first()).toHaveText("1");
+    await refreshCoach();
+    await expect(coachReport).toHaveCount(1);
+    expect(scout.submissions()).toHaveLength(1);
+    expect(observations).toHaveLength(1);
+    expect(observations[0]).toMatchObject({
+      team_number: 3648,
+      match_key: "p1",
+      data: { alliance: "blue", station: 2, teleop_fuel: 21 },
+    });
+  } finally {
+    await context.setOffline(false);
+    await coachContext.close();
+  }
+});
