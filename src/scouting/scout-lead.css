@@ -1,0 +1,38 @@
+.scout-lead-workspace,
+.scout-lead-stations {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.scout-lead-workspace h3 {
+  margin-top: 0;
+}
+.scout-lead-stations {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  margin-bottom: 16px;
+}
+.scout-lead-counts,
+.scout-lead-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.scout-lead-counts span,
+.scout-lead-stations > div,
+.scout-lead-pick {
+  padding: 12px;
+  border: 1px solid var(--suite-border);
+  border-radius: 8px;
+}
+.scout-lead-stations > div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.scout-lead-pick {
+  margin-bottom: 14px;
+}
+.scout-lead-pick h4 {
+  margin-top: 0;
+}

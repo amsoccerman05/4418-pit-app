@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { AssignmentGrid } from "./AssignmentGrid";
+import { ScoutLead } from "./ScoutLead";
+import { scoutingMatchKey, stationCoverage } from "./coverage";
 import { TeamReports } from "./TeamReports";
 import { StatboticsComparison } from "../competition/StatboticsComparison";
 import "../competition/live-display.css";
@@ -158,19 +161,23 @@ function ScoutingEvent({
     kind: Kind,
     source?: Observation,
     assigned?: DriverStation,
+    target?: { key: string; label: string; team: number | null },
   ) => {
+    const existing = target && assigned && s.drafts.find((item) => item.kind === "match" && item.match_key === target.key && item.data.alliance === assigned.alliance && item.data.station === assigned.station);
+    if (existing) { setDraft(existing); setTab("capture"); return; }
     setNotice("");
     setLocalError("");
     const p: ScoutingDraftPayload = {
       id: newScoutingId(),
       event_id: eventId,
       kind,
-      team_number: source?.team_number || null,
-      match_key: source?.match_key || null,
+      team_number: source?.team_number ?? target?.team ?? null,
+      match_key: source?.match_key ?? target?.key ?? null,
       data: source
         ? { ...source.data }
         : {
             ...initialData(kind),
+            ...(target ? { match_label: target.label } : {}),
             ...(kind === "match"
               ? (assigned ? driverStation(assigned) : null) ||
                 (myStations.length === 1 ? driverStation(myStations[0]) : null)
@@ -235,6 +242,19 @@ function ScoutingEvent({
       (m) => m.event_id === eventId && m.source === "manual" && !m.archived_at,
     ) || [];
   const manager = canWork(profile) && !!s.context?.can_manage;
+  const canEditScouting = manager && active && s.online && !s.busy && s.managementReady;
+  const myNext = schedule.filter((m) => !m.completed && !m.actual).flatMap((m) =>
+    driverStations.flatMap((station) => {
+      const c = stationCoverage(m, station, s.context?.assignments || [], reports);
+      const key = scoutingMatchKey(m.key);
+      const alreadySent = s.outbox.some((o) => o.payload.match_key === key &&
+        o.payload.data.alliance === station.alliance && o.payload.data.station === station.station);
+      return c.assignee === profile.id && !c.reported && !alreadySent
+        ? [{ station, key, team: c.team, label: m.label }] : [];
+    }),
+  )[0];
+
+  const practiceNext = practices.find((p) => !p.finished_at);
   const submitted = s.outbox.find((o) => o.payload.id === submittedId);
   const exportBackup = () => {
     try {
@@ -260,7 +280,9 @@ function ScoutingEvent({
         </div>
         <div className="scout-sync">
           <strong>
-            {s.online ? "Online" : "Offline"} · {pending.length} awaiting sync
+            {s.online ? "Online" : "Offline"} · {s.queueStatus.queued} saved on device
+            {s.queueStatus.syncing ? ` · ${s.queueStatus.syncing} sending` : ""}
+            {s.queueStatus.retry ? ` · ${s.queueStatus.retry} need retry` : ""}
           </strong>
           <small>
             {demo
@@ -333,6 +355,7 @@ function ScoutingEvent({
           ["compare", "Compare"],
           ["picklist", "Picklist"],
           ["coverage", "Assignments"],
+          ...(manager ? [["lead", "Scout Lead"]] : []),
           ["queue", `Device (${pending.length})`],
         ].map(([id, text]) => (
           <button
@@ -362,6 +385,14 @@ function ScoutingEvent({
               New pit report
             </button>
           </div>
+          {myNext && active && s.canScout && !draft && (
+            <section className="card">
+              <h3>You’re scouting {stationLabel(myNext.station)} next</h3>
+              <p>{myNext.label}{myNext.team ? ` · Team ${myNext.team}` : " · Enter the robot team in the report"}.</p>
+              {scheduleStale && <p className="comp-stale">Confirm the current lineup at the field.</p>}
+              <button className="primary" onClick={() => newDraft("match", undefined, myNext.station, myNext)}>Open assigned report</button>
+            </section>
+          )}
           {!!myStations.length && (
             <p className="scout-caveat">
               Your driver {myStations.length === 1 ? "station" : "stations"}:{" "}
@@ -371,6 +402,20 @@ function ScoutingEvent({
               . Follow the same station each match; select the match to load its
               team.
             </p>
+          )}
+          {practiceNext && myStations.length > 0 && active && s.canScout && !draft && (
+            <section className="card">
+              <h3>{practiceNext.manual_label || "Manual practice"}</h3>
+              <p>Use your standing station and enter the robot number at the field.</p>
+              <div className="scout-toolbar">
+                {myStations.map((a) => {
+                  const station = driverStation(a)!;
+                  return <button key={a.id} onClick={() => newDraft("match", undefined, station, {
+                    key: practiceNext.match_key, label: practiceNext.manual_label || "Practice", team: null,
+                  })}>Open practice · {stationLabel(station)}</button>;
+                })}
+              </div>
+            </section>
           )}
           {!s.canScout && (
             <p>
@@ -545,35 +590,7 @@ function ScoutingEvent({
               <p>Device-only reports are excluded from shared team analysis.</p>
             </section>
           )}
-          {teamDetail !== null && (
-            <TeamReports
-              key={teamDetail}
-              team={teamDetail}
-              name={summaries.find((x) => x.team === teamDetail)?.name}
-              eventName={
-                data.events.find((event) => event.id === eventId)?.name ||
-                "Scouting event"
-              }
-              observations={(s.context?.observations || []).filter(
-                (report) => report.team_number === teamDetail,
-              )}
-              profiles={data.profiles}
-              profile={profile}
-              manager={manager}
-              active={active}
-              loaded={!!s.context}
-              refreshing={s.refreshing}
-              online={s.online}
-              error={s.readError}
-              updatedAt={s.updatedAt}
-              refresh={() => void s.refresh()}
-              close={() => setTeamDetail(null)}
-              correct={(o) => {
-                newDraft(o.kind, o);
-                setTeamDetail(null);
-              }}
-            />
-          )}
+
         </>
       )}
       {tab === "compare" && (
@@ -753,7 +770,53 @@ function ScoutingEvent({
           active={active}
         />
       )}
-      {tab === "coverage" && (
+      {tab === "lead" && manager && (
+        <ScoutLead teams={summaries} reports={reports} matches={[
+            ...schedule,
+            ...practices.filter((p) => !schedule.some((m) => scoutingMatchKey(m.key) === p.match_key)).map((p) => ({
+              key: p.match_key, label: p.manual_label || p.match_key, red: [], blue: [],
+            })),
+          ]}
+          picklist={s.context?.picklist || []} canManage={canEditScouting}
+          savePick={(p) => s.manage("picklist", p)}
+          openTeam={setTeamDetail} openPicklist={() => setTab("picklist")}
+          ownTeam={scheduleFeed?.team} draftScope={JSON.stringify([demo, profile.id, eventId])}
+        />
+      )}
+          {teamDetail !== null && (
+            <TeamReports
+              key={teamDetail}
+              team={teamDetail}
+              name={summaries.find((x) => x.team === teamDetail)?.name}
+              eventName={
+                data.events.find((event) => event.id === eventId)?.name ||
+                "Scouting event"
+              }
+              observations={(s.context?.observations || []).filter(
+                (report) => report.team_number === teamDetail,
+              )}
+              profiles={data.profiles}
+              profile={profile}
+              manager={manager}
+              active={active}
+              loaded={!!s.context}
+              refreshing={s.refreshing}
+              online={s.online}
+              error={s.readError}
+              updatedAt={s.updatedAt}
+              refresh={() => void s.refresh()}
+              close={() => setTeamDetail(null)}
+              correct={(o) => {
+                newDraft(o.kind, o);
+                setTeamDetail(null);
+              }}
+            />
+          )}
+      {tab === "coverage" && (<>
+        <AssignmentGrid matches={schedule} assignments={s.context?.assignments || []}
+          reports={reports} profiles={data.profiles} canManage={manager && active}
+          disabled={!canEditScouting || scheduleStale} save={(p) => s.manage("assignment", p)} />
+        {!!schedule.length && scheduleStale && <p className="comp-stale">Match lineups may be stale. Refresh matches before changing a match assignment.</p>}
         <section className="card">
           <h3>Scouting coverage</h3>
           <p>
@@ -819,7 +882,7 @@ function ScoutingEvent({
                             : "Awaiting report"}
                       </small>
                       {!station && a.kind === "match" && (
-                        <small>Earlier match-specific assignment</small>
+                        <small>Match-specific assignment</small>
                       )}
                     </div>
                     <span
@@ -868,7 +931,7 @@ function ScoutingEvent({
             <p>No assignments yet. Leadership can add one above.</p>
           )}
         </section>
-      )}
+      </>)}
       {tab === "queue" && (
         <section className="card">
           <h3>This device’s scouting</h3>

@@ -77,3 +77,11 @@ Delivered core: match/pit scouting, phone-friendly counters, autosaved drafts, a
 Not yet included: Lovat’s timestamped action/timeline recorder, alliance score simulation/predictions, weighted/drag-and-drop picklist ranking, photos, scouting shift scheduling/notifications, exact Lovat export compatibility, or offline app cold-start. QR transfer is intentionally omitted because the requested workflow is cloud-first. No parity claim is made for the other features.
 
 Reference workflow: [Lovat](https://lovat.app/), [official Lovat repository](https://github.com/HighlanderRobotics/lovat), and [2026 FIRST game manual](https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf). The reviewed Lovat monorepo did not have a blanket root/app license; one server manifest separately declares ISC. This implementation reuses no Lovat source or assets.
+
+## Scouting assignment grid and lead review
+
+In Assignments, the next eight scheduled matches show Red 1 through Blue 3, the effective scout, and synced coverage. Use Show all matches for historical coverage. Existing standing driver-station assignments are the defaults. A published match can override them without changing other matches. Copy previous stages the preceding displayed lineup; review changes before saving, and clear duplicate scouts before saving. A lineup saves each changed slot in sequence: if one fails, earlier confirmed slots are kept, and you can refresh and review remaining edits. Manual practices with no published lineup still use standing stations and explicit robot numbers.
+
+Scouts can open a prefilled next report or a loaded manual practice from Scout. It resumes an existing draft for the same match and station instead of replacing it. The queue distinguishes saved on device, sending, awaiting retry, and server acknowledgment. The normal visible-page read cadence remains unchanged.
+
+Competition managers can use Scout Lead to review event evidence, open individual reports, add to the existing shared picklist, and build a match strategy brief with the six-team lineup and sample sizes. Brief notes are private drafts in the current browser tab and must be copied explicitly; they do not change the match's Pit checklist or operation notes. This change uses existing scouting RPCs and does not require a migration.

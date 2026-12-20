@@ -1045,7 +1045,11 @@ test("scouting loaded tab captures offline, queues locally, and reconnect upload
   const fixture = await setupScouting(page);
   await context.setOffline(true);
   await expect(page.locator(".scout-sync")).toContainText("Offline");
-  await fillMatch(page, "3648", "qm7");
+  await page.getByRole("button", { name: "New match report", exact: true }).click();
+  await page.getByLabel("Choose a loaded match").selectOption("p1");
+  await page.getByLabel("Team number", { exact: true }).fill("3648");
+  await page.getByRole("combobox", { name: "Alliance", exact: true }).selectOption("blue");
+  await page.getByRole("combobox", { name: "Station", exact: true }).selectOption("2");
   await page.getByLabel("TELEOP fuel", { exact: true }).fill("21");
   await page
     .getByRole("button", { name: "Submit report", exact: true })
@@ -1075,6 +1079,15 @@ test("scouting loaded tab captures offline, queues locally, and reconnect upload
   ).toBeVisible();
   await scoutTab(page, /^Device/);
   await expect(page.locator(".scout-record")).toContainText("Synced to team");
+  await page.getByRole("button", { name: "Refresh scouting data", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Refresh scouting data", exact: true })).toBeEnabled();
+  expect(fixture.submissions()).toHaveLength(1);
+  expect(fixture.state.observations).toHaveLength(1);
+  expect(fixture.state.observations[0]).toMatchObject({
+    team_number: 3648,
+    match_key: "p1",
+    data: { alliance: "blue", station: 2, teleop_fuel: 21 },
+  });
   await captureScouting(page, test.info(), "synced-device");
 });
 
@@ -1344,7 +1357,7 @@ test("scouting account switch hides drafts and sign-out retains them for origina
     .fill("Scout A unfinished draft.");
   const storedBefore = await page.evaluate(() => ({ ...localStorage }));
   await emitScoutingAuth(page, otherActorId);
-  await expect(page.locator(".scout-sync")).toContainText("0 awaiting sync");
+  await expect(page.locator(".scout-sync")).toContainText("0 saved on device");
   await expect(
     page.getByRole("button", { name: "Resume", exact: true }),
   ).toHaveCount(0);
@@ -1411,7 +1424,7 @@ test("scouting account switch during cloud submission never sends another actorâ
   const original = fixture.submissions()[0].body.p;
   await emitScoutingAuth(page, otherActorId);
   await expect(page.locator(".suite-name")).toHaveText("Fixture Scout B");
-  await expect(page.locator(".scout-sync")).toContainText("0 awaiting sync");
+  await expect(page.locator(".scout-sync")).toContainText("0 saved on device");
   await scoutTab(page, /^Device/);
   await expect(
     page.getByText("No queued reports on this account and event.", {
