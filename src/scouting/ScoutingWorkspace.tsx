@@ -386,7 +386,7 @@ function ScoutingEvent({
             </button>
           </div>
           {myNext && active && s.canScout && !draft && (
-            <section className="card">
+            <section className="card scout-next-assignment">
               <h3>You’re scouting {stationLabel(myNext.station)} next</h3>
               <p>{myNext.label}{myNext.team ? ` · Team ${myNext.team}` : " · Enter the robot team in the report"}.</p>
               {scheduleStale && <p className="comp-stale">Confirm the current lineup at the field.</p>}

@@ -1,10 +1,12 @@
 .scouting {
+  --suite-control-height: 44px;
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
   min-width: 0;
 }
 .scouting .card {
-  padding: 22px;
+  padding: var(--panel-padding);
+  min-width: 0;
 }
 .scout-event {
   max-width: 460px;
@@ -13,49 +15,53 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  background: linear-gradient(125deg, #fff 30%, #edf6ef) !important;
+  gap: var(--space-5);
+  border-top: 4px solid var(--suite-primary);
+  background: var(--suite-surface);
 }
 .scout-intro h2 {
   font-size: 30px;
-  margin: 5px 0;
+  margin: var(--space-1) 0 var(--space-2);
 }
 .scout-intro p {
   margin-bottom: 0;
 }
 .scout-sync {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 220px;
 }
 .scouting small {
   display: block;
-  color: var(--suite-muted, #536272);
+  color: var(--suite-muted);
 }
 .scout-tabs,
 .scout-toolbar,
 .scout-team-chips {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 .scout-tabs {
   flex-direction: row;
-  padding: 6px;
+  padding: var(--space-2);
   border: 1px solid var(--suite-border);
-  border-radius: 10px;
-  background: #fff;
+  border-radius: var(--radius-card);
+  background: var(--suite-surface);
 }
 .scout-tabs button {
   flex: 1;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: 44px;
 }
 .scouting button.selected,
 .scouting button[aria-pressed="true"] {
-  background: #e8f3fc;
-  border-color: #006bb3;
-  color: #00568f;
+  background: var(--suite-info-bg);
+  border: 1px solid var(--suite-primary);
+  color: var(--suite-primary);
 }
 .scout-toolbar {
   justify-content: space-between;
@@ -67,20 +73,20 @@
 .scouting form fieldset {
   border: 0;
   padding: 0;
-  margin: 16px 0 0;
+  margin: var(--space-4) 0 0;
   min-width: 0;
 }
 .scout-form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
   align-items: start;
 }
 .scouting label {
   display: grid;
-  gap: 6px;
+  gap: var(--space-2);
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   min-width: 0;
 }
 .scouting input,
@@ -89,22 +95,32 @@
   width: 100%;
   box-sizing: border-box;
 }
+.scouting :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  min-height: 44px;
+}
+.scouting :is(input[type="checkbox"], input[type="radio"]) {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  flex: 0 0 20px;
+  accent-color: var(--suite-primary);
+}
 .scouting h4 {
-  margin: 24px 0 12px;
+  margin: var(--space-5) 0 var(--space-3);
   font-size: 15px;
   letter-spacing: 0.03em;
 }
 .scout-counter {
   border: 1px solid var(--suite-border);
-  padding: 14px;
-  border-radius: 10px;
-  background: #f8fafc;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--suite-secondary);
 }
 .scout-counter > div {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 .scout-counter label {
   margin: 0;
@@ -123,40 +139,46 @@
 }
 .scout-counter .scout-text-button {
   font-size: 12px;
-  min-height: 32px;
+  min-height: 44px;
+  border: 1px solid var(--suite-border);
+  border-radius: var(--radius-button);
+  background: var(--suite-surface);
   padding: 4px;
   flex: 1;
 }
 .scout-checks {
   display: grid;
-  gap: 10px;
-  margin: 20px 0;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
 }
 .scout-checks label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   font-weight: 500;
+  min-height: 44px;
+  margin-bottom: 0;
 }
 .scout-checks input {
   width: 20px;
   height: 20px;
 }
 .scout-review {
-  padding: 18px;
-  border: 1px solid #b9d3bf;
-  background: #edf6ef;
-  border-radius: 8px;
-  margin-top: 20px;
+  padding: var(--space-4);
+  border: 1px solid var(--suite-border);
+  background: var(--suite-success-bg);
+  color: var(--suite-success);
+  border-radius: var(--radius-card);
+  margin-top: var(--space-5);
 }
 .scout-review small {
-  margin-top: 10px;
+  margin-top: var(--space-2);
 }
 .scout-record {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   padding: 14px 0;
   border-bottom: 1px solid var(--suite-border);
   min-width: 0;
@@ -171,17 +193,17 @@
 .scout-team-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 .scout-metrics {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
   margin-top: 20px;
 }
 .scout-metrics strong {
   font-size: 26px;
-  color: #182534;
+  color: var(--suite-ink);
   font-variant-numeric: tabular-nums;
 }
 .scout-metrics small {
@@ -196,11 +218,11 @@
 .scout-table-wrap table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--suite-surface);
 }
 .scout-table-wrap th,
 .scout-table-wrap td {
-  padding: 12px;
+  padding: var(--space-3);
   text-align: left;
   white-space: nowrap;
   border-bottom: 1px solid var(--suite-border);
@@ -228,7 +250,7 @@
 }
 .scout-picks li {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: start;
   justify-content: space-between;
   padding: 18px 0;
@@ -257,9 +279,10 @@
 }
 .success-note {
   padding: 12px 16px;
-  background: #edf6ef;
-  border-radius: 8px;
-  border: 1px solid #b9d3bf;
+  background: var(--suite-success-bg);
+  color: var(--suite-success);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--suite-border);
 }
 .sr-only {
   position: absolute;
@@ -274,27 +297,27 @@
 }
 @media (max-width: 760px) {
   .scouting .card {
-    padding: 16px;
+    padding: var(--space-4);
   }
   .scout-intro {
     display: grid;
-    gap: 18px;
+    gap: var(--space-4);
   }
   .scout-sync {
     min-width: 0;
   }
   .scout-tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
   }
   .scout-tabs button {
-    padding: 9px 5px;
+    padding: var(--space-2) var(--space-1);
     font-size: 12px;
     min-height: 44px;
   }
   .scout-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .scout-record {
     align-items: start;
@@ -304,7 +327,7 @@
     flex: 1 1 160px;
   }
   .scout-toolbar {
-    gap: 12px;
+    gap: var(--space-3);
   }
   .scout-toolbar button {
     min-height: 44px;
@@ -313,14 +336,14 @@
     flex-wrap: wrap;
   }
   .scout-picks small {
-    margin-top: 8px;
+    margin-top: var(--space-2);
   }
 }
 
 .scout-team-name {
   overflow-wrap: anywhere;
   color: var(--suite-muted);
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 .scout-form-grid > div {
   min-width: 0;
@@ -346,9 +369,9 @@ dialog.scout-detail {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
-  background: #fff;
+  gap: var(--space-4);
+  padding: var(--panel-padding) var(--space-5);
+  background: var(--suite-surface);
   border-bottom: 1px solid var(--suite-border);
 }
 .scout-report-header h2 {
@@ -363,18 +386,20 @@ dialog.scout-detail {
   flex-shrink: 0;
 }
 .scout-report-body {
-  padding: 8px 24px 24px;
+  padding: var(--space-2) var(--space-5) var(--space-5);
 }
 .scout-report-filters {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .scouting .scout-history-toggle {
   display: flex;
   align-items: center;
   gap: 9px;
   font-weight: 500;
+  min-height: 44px;
+  margin-bottom: 0;
 }
 .scouting .scout-history-toggle input {
   width: 20px;
@@ -396,18 +421,18 @@ dialog.scout-detail {
 .scout-correction-note {
   padding: 10px 12px;
   border-radius: 6px;
-  background: #f0f4f8;
+  background: var(--suite-subtle);
   font-size: 13px;
 }
 .scout-report-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 20px 0;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
 }
 .scout-report-metrics > div {
-  background: #f5f8fb;
-  padding: 12px;
+  background: var(--suite-secondary);
+  padding: var(--space-3);
   border-radius: 7px;
 }
 .scout-detail dt {
@@ -428,7 +453,7 @@ dialog.scout-detail {
 .scout-full-observation {
   border: 1px solid var(--suite-border);
   border-radius: 7px;
-  padding: 12px;
+  padding: var(--space-3);
 }
 .scout-full-observation summary {
   min-height: 24px;
@@ -436,7 +461,7 @@ dialog.scout-detail {
 .scout-observation-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 .scout-correct {
   margin-top: 16px;
@@ -448,9 +473,9 @@ dialog.scout-detail {
     max-height: calc(100dvh - 16px);
   }
   .scout-report-header {
-    padding: 16px;
+    padding: var(--space-4);
     align-items: start;
-    gap: 12px;
+    gap: var(--space-3);
   }
   .scout-report-header h2 {
     font-size: 20px;
@@ -459,10 +484,10 @@ dialog.scout-detail {
     max-width: 98px;
   }
   .scout-report-body {
-    padding: 8px 16px 20px;
+    padding: var(--space-2) var(--space-4) var(--panel-padding);
   }
   .scout-report-filters {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
   .scout-report-metrics {
@@ -476,19 +501,100 @@ dialog.scout-detail {
   }
 }
 
-.scout-assignment-grid { border-collapse: collapse; width: 100%; min-width: 54rem; }
-.scout-assignment-grid th, .scout-assignment-grid td { text-align: left; vertical-align: top; padding: .55rem; border-bottom: 1px solid var(--border, #dae3db); }
-.scout-assignment-grid td small, .scout-assignment-grid th small { display: block; }
-.scout-assignment-grid td select { max-width: 10rem; width: 100%; }
-.scout-assignment-grid td button { margin-bottom: .25rem; }
-.scout-grid-mobile-label { display: none; }
+/* Only the wide comparison table scrolls; match assignments reflow into cards on phones. */
+.scout-assignment-grid {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 54rem;
+}
+.scout-assignment-grid th,
+.scout-assignment-grid td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--suite-border);
+}
+.scout-assignment-grid :is(th,td) small {
+  display: block;
+}
+.scout-assignment-grid td strong {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+.scout-assignment-grid td select {
+  max-width: 12rem;
+  width: 100%;
+  margin-bottom: var(--space-1);
+}
+.scout-assignment-grid .scout-lineup-actions button {
+  width: 100%;
+  margin-bottom: var(--space-2);
+  white-space: normal;
+}
+.scout-assignment-grid .scout-grid-mobile-label { display: none; }
+.scouting .scout-choice {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+}
+.scout-next-assignment {
+  border-left: 4px solid var(--suite-primary);
+}
+.scout-next-assignment > p { margin: var(--space-2) 0 var(--space-3); }
+.scout-review > p { margin: var(--space-2) 0 var(--space-3); }
+.scout-sync {
+  background: var(--suite-secondary);
+  border: 1px solid var(--suite-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+}
+.scouting .scout-grid-coverage {
+  margin-top: var(--space-1);
+  white-space: normal;
+}
+.scouting .scout-coverage-complete { color: var(--suite-success); font-weight: 650; }
+.scouting .scout-coverage-unassigned { color: var(--suite-warning); font-weight: 650; }
+.scouting .scout-coverage-awaiting { color: var(--suite-muted); }
+.scouting .scout-sync button { width: 100%; min-height: 44px; }
 @media (max-width: 620px) {
   .scout-assignment-grid { min-width: 0; display: block; }
   .scout-assignment-grid thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .scout-assignment-grid tbody { display: block; }
-  .scout-assignment-grid tr { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); padding: .4rem; }
+  .scout-assignment-grid tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
   .scout-assignment-grid tr + tr { border-top: 2px solid var(--suite-border); }
-  .scout-assignment-grid th, .scout-assignment-grid td { white-space: normal; padding: .45rem; min-width: 0; }
-  .scout-assignment-grid th, .scout-assignment-grid td:has(button) { grid-column: 1 / -1; }
-  .scout-grid-mobile-label { display: block; font-size: .8em; font-weight: 600; }
+  .scout-assignment-grid th, .scout-assignment-grid td {
+    white-space: normal;
+    padding: var(--space-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .scout-assignment-grid td:not(.scout-lineup-actions) {
+    background: var(--suite-secondary);
+    border: 1px solid var(--suite-border);
+    border-radius: var(--radius-card);
+  }
+  .scout-assignment-grid th, .scout-assignment-grid .scout-lineup-actions { grid-column: 1 / -1; }
+  .scout-assignment-grid td select { max-width: 100%; }
+  .scout-assignment-grid .scout-grid-mobile-label {
+    display: block;
+    color: var(--suite-muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: var(--space-1);
+  }
+  .scout-form .scout-review .primary, .scout-next-assignment .primary { width: 100%; }
+}
+@media (max-width: 380px) {
+  .scout-assignment-grid tr { grid-template-columns: minmax(0,1fr); }
+  .scout-tabs { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .scout-metrics { gap: var(--space-2); }
+  .scout-counter > div { flex-wrap: wrap; }
+  .scout-counter input { min-width: 0; }
+  .scout-counter label { min-width: 48px; }
 }
