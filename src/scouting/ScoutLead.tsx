@@ -82,7 +82,7 @@ export function ScoutLead({
             <h3>Scout lead</h3>
             <p>Review team evidence, build a match brief, and update the shared picklist.</p>
           </div>
-          <button onClick={openPicklist}>Open shared picklist ({picklist.length})</button>
+          <button className="secondary" onClick={openPicklist}>Open shared picklist ({picklist.length})</button>
         </div>
         <div className="scout-lead-counts">
           <span><strong>{teams.filter(t => t.matches > 0).length}/{teams.length}</strong> teams with match data</span>
@@ -131,7 +131,7 @@ export function ScoutLead({
           </label>
           <small>Notes stay in this browser tab. Copy the brief to share it. Do not include personal information.</small>
           <div className="scout-lead-actions">
-            <button onClick={async () => {
+            <button className="primary" onClick={async () => {
               try {
                 await navigator.clipboard.writeText(buildBrief());
                 setCopyNotice("Match brief copied.");
@@ -140,7 +140,7 @@ export function ScoutLead({
                 setCopyNotice("Clipboard unavailable. Select and copy the brief below.");
               }
             }}>Copy match brief</button>
-            <button aria-expanded={showBrief} onClick={() => setShowBrief(v => !v)}>{showBrief ? "Hide brief" : "Preview brief"}</button>
+            <button className="secondary" aria-expanded={showBrief} onClick={() => setShowBrief(v => !v)}>{showBrief ? "Hide brief" : "Preview brief"}</button>
           </div>
           {copyNotice && <p role="status">{copyNotice}</p>}
           {showBrief && <div><label htmlFor={briefId}>Match brief</label><textarea id={briefId} readOnly rows={10} value={buildBrief()} /></div>}

@@ -41,7 +41,7 @@ export function AssignmentGrid({ matches, assignments, reports, profiles, canMan
   return (
     <section className="card">
       <div className="scout-toolbar"><h3>Match assignments</h3>
-        <label><input type="checkbox" checked={includeCompleted} onChange={(e) => setIncludeCompleted(e.target.checked)} /> Show all matches</label>
+        <label className="scout-choice"><input type="checkbox" checked={includeCompleted} onChange={(e) => setIncludeCompleted(e.target.checked)} /> Show all matches</label>
       </div>
       <p>Standing station assignments apply by default. Changes in a match apply only to that match.</p>
       {notice && <p role="status">{notice}</p>}
@@ -67,16 +67,17 @@ export function AssignmentGrid({ matches, assignments, reports, profiles, canMan
                   {c.assignee && !scouts.some((p) => p.id === c.assignee) && <option value={c.assignee}>Unavailable scout</option>}
                   {scouts.map((p) => <option value={p.id} key={p.id}>{p.display_name}</option>)}
                 </select> : <small>{scouts.find((p) => p.id === c.assignee)?.display_name || (c.assignee ? "Assigned" : "Unassigned")}</small>}
-                <small>{c.reported ? "Report in" : c.assignee ? "No report yet" : "Unassigned"}</small>
+                {canManage && c.team && c.assignee && <small className="scout-grid-assignee" aria-hidden="true">{scouts.find((p) => p.id === c.assignee)?.display_name || "Unavailable scout"}</small>}
+                <small className={`scout-grid-coverage scout-coverage-${c.reported ? "complete" : c.assignee ? "awaiting" : "unassigned"}`}>{c.reported ? "Report in" : c.assignee ? "No report yet" : "Unassigned"}</small>
               </td>)}
-              {canManage && <td>
-                {index > 0 && <button disabled={disabled || saving} onClick={() => {
+              {canManage && <td className="scout-lineup-actions">
+                {index > 0 && <button className="secondary" disabled={disabled || saving} onClick={() => {
                   const last = cells(shown[index - 1]);
                   stage(m, Object.fromEntries(row.flatMap((c, i) => c.team && c.assignee !== last[i].assignee
                     ? [[c.key, { target: pending[m.key]?.[c.key]?.target ?? c.override, assignee: last[i].assignee }]] : [])));
                 }}>Copy previous</button>}
                 {edited > 0 && <>
-                  <button disabled={disabled || saving || duplicates} onClick={async () => {
+                  <button className="primary" disabled={disabled || saving || duplicates} onClick={async () => {
                     setSaving(true); setNotice("");
                     try {
                       for (const c of row) {
@@ -93,7 +94,7 @@ export function AssignmentGrid({ matches, assignments, reports, profiles, canMan
                       setNotice(`${m.label} lineup saved.`);
                     } finally { setSaving(false); }
                   }}>Save lineup</button>
-                  <button disabled={saving} onClick={() => clear(m)}>Discard edits</button>
+                  <button className="secondary" disabled={saving} onClick={() => clear(m)}>Discard edits</button>
                 </>}
               </td>}
             </tr>;
