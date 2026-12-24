@@ -45,6 +45,7 @@
 }
 .scout-tabs {
   flex-direction: row;
+  align-items: stretch;
   padding: var(--space-2);
   border: 1px solid var(--suite-border);
   border-radius: var(--radius-card);
@@ -53,6 +54,7 @@
 .scout-tabs button {
   flex: 1;
   min-width: 0;
+  border: 1px solid transparent;
   white-space: normal;
   overflow-wrap: anywhere;
   min-height: 44px;
@@ -548,6 +550,12 @@ dialog.scout-detail {
   border: 1px solid var(--suite-border);
   border-radius: var(--radius-card);
   padding: var(--space-3);
+}
+.scouting .scout-grid-assignee {
+  color: var(--suite-ink);
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .scouting .scout-grid-coverage {
   margin-top: var(--space-1);

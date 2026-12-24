@@ -33,6 +33,7 @@ test("scouting actions and lineup controls fit and use full-height touch targets
   const scout = row.getByLabel("Q17 Red 2 scout");
   await hasTouchHeight(scout);
   await scout.selectOption(actorId);
+  await expect(row.locator(".scout-grid-assignee")).toHaveText("Fixture Scout A");
   const save = row.getByRole("button", { name: "Save lineup" });
   await hasTouchHeight(save);
   await expect(save).toHaveClass("primary");

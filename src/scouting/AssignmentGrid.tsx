@@ -67,6 +67,7 @@ export function AssignmentGrid({ matches, assignments, reports, profiles, canMan
                   {c.assignee && !scouts.some((p) => p.id === c.assignee) && <option value={c.assignee}>Unavailable scout</option>}
                   {scouts.map((p) => <option value={p.id} key={p.id}>{p.display_name}</option>)}
                 </select> : <small>{scouts.find((p) => p.id === c.assignee)?.display_name || (c.assignee ? "Assigned" : "Unassigned")}</small>}
+                {canManage && c.team && c.assignee && <small className="scout-grid-assignee" aria-hidden="true">{scouts.find((p) => p.id === c.assignee)?.display_name || "Unavailable scout"}</small>}
                 <small className={`scout-grid-coverage scout-coverage-${c.reported ? "complete" : c.assignee ? "awaiting" : "unassigned"}`}>{c.reported ? "Report in" : c.assignee ? "No report yet" : "Unassigned"}</small>
               </td>)}
               {canManage && <td className="scout-lineup-actions">
